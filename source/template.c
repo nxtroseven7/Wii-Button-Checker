@@ -37,6 +37,7 @@ int main(int argc, char **argv) {
 	int started = 0;
 	int finished = 0;
 	int button_index = 0;
+	uint16_t curr_button = 1;
 	int timer = 0;
 	int start_timer = 180;
 
@@ -44,7 +45,7 @@ int main(int argc, char **argv) {
 		WPAD_ScanPads();
 		u32 pressed = WPAD_ButtonsDown(0);
 
-		if(pressed & WPAD_BUTTON_HOME){
+		if(pressed & WPAD_BUTTON_HOME && finished){
 			return 0;
 		}
 
@@ -74,8 +75,10 @@ int main(int argc, char **argv) {
 
 			printf("\x1b[8;2HTime: %d   ", (timer + 59) / 60);
 
-			if(pressed & remote_button_values[button_index]){
+			if(pressed == curr_button){
 				printf("\x1b[10;2H%s button: WORKING\n",remote_button_names[button_index]);
+				curr_button <<= 1;
+				if(curr_button == 0x20) curr_button = 0x80;
 				button_index++;
 				timer = 300;
 
